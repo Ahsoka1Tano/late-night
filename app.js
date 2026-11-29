@@ -4355,8 +4355,9 @@ document.getElementById("postcard-download").addEventListener("click",async () =
   const button = document.getElementById("postcard-download");
   const note = document.getElementById("postcard-note");
   const captured = postcardScene;
-  if (!captured || button.disabled) return;
-  button.disabled = true;
+  if (!captured || button.getAttribute("aria-disabled") === "true") return;
+  button.setAttribute("aria-disabled", "true");
+  note.textContent = "Preparing your PNG…";
   let sourceURL = null;
   try {
     const source = new XMLSerializer().serializeToString(document.querySelector("#postcard-preview > svg"));
@@ -4376,5 +4377,5 @@ document.getElementById("postcard-download").addEventListener("click",async () =
     setTimeout(() => URL.revokeObjectURL(downloadURL),1000);
     note.textContent = "Your postcard is ready in downloads. Keep a little of tonight.";
   } catch { note.textContent = "Couldn't make the PNG. Your preview and caption are still here; try again."; }
-  finally { if (sourceURL) URL.revokeObjectURL(sourceURL); button.disabled = false; }
+  finally { if (sourceURL) URL.revokeObjectURL(sourceURL); button.removeAttribute("aria-disabled"); }
 });

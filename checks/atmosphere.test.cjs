@@ -679,11 +679,21 @@ test('window postcards retain their draft after export failure and never copy or
   assert.equal(await page.locator('#postcard-caption').inputValue(),'');
   assert.equal((await page.locator('#postcard-preview').textContent()).includes('A private journal sentence.'),false);
   await page.locator('#postcard-caption').fill('Only on this postcard.');
-  await page.evaluate(() => { window.originalPostcardBlob = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function(callback) { callback(null); }; });
-  await page.locator('#postcard-download').click();
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = callback => { window.failPostcardExport = () => callback(null); };
+  });
+  const download = page.locator('#postcard-download');
+  await download.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => typeof window.failPostcardExport === 'function');
+  assert.equal(await page.locator('#postcard-note').textContent(), 'Preparing your PNG…');
+  assert.equal(await download.isDisabled(), true);
+  assert.equal(await download.evaluate(el => el === document.activeElement), true);
+  await page.evaluate(() => window.failPostcardExport());
   await page.waitForFunction(() => document.getElementById('postcard-note').textContent.includes("Couldn't make"));
   assert.equal(await page.locator('#postcard-caption').inputValue(),'Only on this postcard.');
-  assert.equal(await page.locator('#postcard-download').isEnabled(),true);
+  assert.equal(await download.isEnabled(), true);
+  assert.equal(await download.evaluate(el => el === document.activeElement), true);
   assert.equal(await page.evaluate(() => localStorage.getItem('lateNight.journal')),stored);
   assert.equal(await page.evaluate(() => Object.values(localStorage).some(value => value.includes('Only on this postcard.'))),false);
 });
