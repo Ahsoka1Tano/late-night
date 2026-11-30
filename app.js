@@ -4285,6 +4285,7 @@ function capturePostcard() {
   } else art.append(postcardVector(document.querySelector(windowScene === "garden" ? ".garden-view" : ".cafe-view"),{x:0,y:0,width:1200,height:600}));
   if (isRainScene()) art.append(makePostcardRain());
   postcardScene = {art,view:windowScene,finish:roomFinish,mood:document.body.dataset.mood,time:windowClock.textContent,date:new Date()};
+  document.getElementById("postcard-note").textContent = "Made here. Kept on your device.";
   paintPostcard();
 }
 function paintPostcard() {
@@ -4375,7 +4376,9 @@ document.getElementById("postcard-download").addEventListener("click",async () =
     link.href = downloadURL; link.download = `late-night-${captured.view}-${stamp}.png`; link.hidden = true;
     postcardDialog.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(downloadURL),1000);
-    note.textContent = "Your postcard is ready in downloads. Keep a little of tonight.";
-  } catch { note.textContent = "Couldn't make the PNG. Your preview and caption are still here; try again."; }
+    if (postcardScene === captured) note.textContent = "Your postcard is ready in downloads. Keep a little of tonight.";
+  } catch {
+    if (postcardScene === captured) note.textContent = "Couldn't make the PNG. Your preview and caption are still here; try again.";
+  }
   finally { if (sourceURL) URL.revokeObjectURL(sourceURL); button.removeAttribute("aria-disabled"); }
 });

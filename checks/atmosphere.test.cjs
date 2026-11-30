@@ -698,6 +698,31 @@ test('window postcards retain their draft after export failure and never copy or
   assert.equal(await page.evaluate(() => Object.values(localStorage).some(value => value.includes('Only on this postcard.'))),false);
 });
 
+test('recapturing a postcard clears export status and ignores a previous export failure', async t => {
+  const page = await openRoom(t);
+  await page.locator('#postcard-open').click();
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = callback => { window.finishPostcardExport = () => callback(null); };
+  });
+  const download = page.locator('#postcard-download');
+  const note = page.locator('#postcard-note');
+  await download.click();
+  await page.waitForFunction(() => typeof window.finishPostcardExport === 'function');
+  await page.locator('#postcard-refresh').click();
+  assert.equal(await note.textContent(), 'Made here. Kept on your device.');
+  await page.evaluate(() => window.finishPostcardExport());
+  await page.waitForFunction(() => !document.getElementById('postcard-download').hasAttribute('aria-disabled'));
+  assert.equal(await note.textContent(), 'Made here. Kept on your device.');
+
+  await page.evaluate(() => { window.finishPostcardExport = null; });
+  await download.click();
+  await page.waitForFunction(() => typeof window.finishPostcardExport === 'function');
+  await page.evaluate(() => window.finishPostcardExport());
+  await page.waitForFunction(() => document.getElementById('postcard-note').textContent.includes("Couldn't make"));
+  await page.locator('#postcard-refresh').click();
+  assert.equal(await note.textContent(), 'Made here. Kept on your device.');
+});
+
 test('window postcards keep keyboard shortcuts inside their editor and backdrop dismissal returns to the window', async t => {
   const page = await openRoom(t);
   await page.locator('#postcard-open').click();
