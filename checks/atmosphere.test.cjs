@@ -3449,9 +3449,16 @@ test('running and paused focus sessions survive refresh without starting audio',
   assert.equal(await page.locator('#focus-toggle').textContent(), 'pause');
   assert.equal(await page.evaluate(() => window.media.some(a => !a.paused)), false);
   await page.locator('#focus-toggle').click();
+  assert.equal(await page.locator('#focus-toggle').textContent(), 'resume');
   await page.clock.fastForward(60000);
   await page.reload();
   assert.equal(await page.locator('#focus-time').textContent(), '24:50');
+  assert.equal(await page.locator('#focus-toggle').textContent(), 'resume');
+  await page.locator('#focus-toggle').click();
+  await page.clock.runFor(1000);
+  assert.equal(await page.locator('#focus-time').textContent(), '24:49');
+  assert.equal(await page.locator('#focus-toggle').textContent(), 'pause');
+  await page.locator('#focus-reset').click();
   assert.equal(await page.locator('#focus-toggle').textContent(), 'start');
 });
 

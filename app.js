@@ -675,6 +675,7 @@ function paintWindowFocus() {
   windowFocus.style.setProperty("--session-progress", focusProgress.style.getPropertyValue("--progress") || 0);
   const done = focusBlock.classList.contains("is-done");
   const paused = !focusEndsAt && focusLeft < focusLength();
+  focusToggle.textContent = focusEndsAt ? "pause" : paused ? "resume" : "start";
   windowFocusLength.parentElement.hidden = focusPhase !== "focus" || Boolean(focusEndsAt) || paused || done;
   document.getElementById("window-focus-task").textContent = focusPhase === "break" ? "Look outside. Let your shoulders drop." : focusIntention.value.trim() || "Nothing else needs doing.";
   windowFocusToggle.textContent = focusEndsAt ? "pause" : done ? "once more" : paused ? "resume" : focusPhase === "break" ? "start break" : "start session";
@@ -726,7 +727,6 @@ function restoreFocusSession() {
     focusEndsAt = saved.endsAt;
     focusBlock.classList.toggle("is-done", saved.done);
     focusBlock.classList.toggle("is-running", Boolean(focusEndsAt));
-    focusToggle.textContent = focusEndsAt ? "pause" : "start";
     if (saved.done) focusNote.textContent = focusPhase === "break" ? "No rush to begin again." : `that was ${focusMinutes} quiet minutes`;
     if (focusEndsAt) focusTick = setInterval(paintFocus, 250);
   }
@@ -754,7 +754,6 @@ function paintFocus() {
 function startFocus() {
   if (focusEndsAt) return;
   focusEndsAt = Date.now() + focusLeft;
-  focusToggle.textContent = "pause";
   focusBlock.classList.add("is-running");
   focusBlock.classList.remove("is-done");
   focusNote.textContent = "";
@@ -771,7 +770,6 @@ function pauseFocus() {
   focusEndsAt = null;
   clearInterval(focusTick);
   focusTick = null;
-  focusToggle.textContent = "start";
   focusBlock.classList.remove("is-running");
   saveFocusSession();
   paintFocus();
@@ -782,7 +780,6 @@ function resetFocus() {
   focusTick = null;
   focusEndsAt = null;
   focusLeft = focusLength();
-  focusToggle.textContent = "start";
   focusBlock.classList.remove("is-running", "is-done");
   focusNote.textContent = "";
   focusNote.classList.remove("is-warning");
@@ -795,7 +792,6 @@ function finishFocus() {
   focusTick = null;
   focusEndsAt = null;
   focusLeft = focusLength();
-  focusToggle.textContent = "start";
   focusBlock.classList.remove("is-running");
   focusBlock.classList.add("is-done");
   focusTime.textContent = "00:00";
