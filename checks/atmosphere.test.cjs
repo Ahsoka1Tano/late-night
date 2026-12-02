@@ -3672,6 +3672,9 @@ test('company controls and all coats fit a phone and cat stays reachable after f
       await page.locator('#focus-intention').fill('A long quiet task for the evening');
       await page.locator('#focus-toggle').click();
       await page.clock.fastForward(1500000 + 300);
+      const cat = await page.locator('#window-cat').boundingBox();
+      const breakButton = await page.locator('#window-focus [data-focus-break]').boundingBox();
+      assert.ok(breakButton.y + breakButton.height <= cat.y, 'Completed focus leaves the cat clear');
       await page.locator('#window-cat').click({timeout:3000});
       assert.equal(await page.locator('#window-cat').getAttribute('data-state'), 'content');
     }
