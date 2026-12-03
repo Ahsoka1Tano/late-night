@@ -2614,7 +2614,7 @@ function sizeGlass() {
   const ratio = Math.min(window.devicePixelRatio || 1,2);
   glassCanvas.width = Math.round(glassWidth * ratio);
   glassCanvas.height = Math.round(glassHeight * ratio);
-  glassContext.setTransform(ratio,0,0,ratio,0,0);
+  glassContext.setTransform(glassCanvas.width / glassWidth,0,0,glassCanvas.height / glassHeight,0,0);
   queueGlassPaint();
 }
 function paintGlassControls() {
